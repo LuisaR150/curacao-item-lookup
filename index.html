@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Item Lookup" />
+  <title>Curacao Item Lookup</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #1f2937;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      font-size: 1.05rem;
+      padding: 12px 40px 12px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #f9fafb;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-sm {
+      padding: 9px 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background: #f3f4f6;
+    }
+
+    .scanner-box {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scanner-box.active {
+      display: flex;
+    }
+
+    video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .status.ok {
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .status.err {
+      color: #991b1b;
+    }
+
+    .file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="header-row">
+        <h1>Curacao Item Lookup</h1>
+        <span class="badge">Reference Only</span>
+      </div>
+
+      <div class="notice">
+        <strong>Reference only:</strong> Public catalog search results on <code>icuracao.com</code> are for quick reference only and may differ from register/POS pricing (<code>prod1pos.icuracao.com</code>) or live store stock.
+      </div>
+    </section>
+
+    <section class="card">
+      <label for="codeInput">Model Number, Barcode, or UPC Code</label>
+      <div class="input-wrap">
+        <input
+          id="codeInput"
+          type="text"
+          inputmode="search"
+          autocomplete="off"
+          placeholder="Enter model, barcode, or UPC..."
+        />
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="Clear input">&times;</button>
+      </div>
+
+      <div class="secondary-actions">
+        <button id="copyCodeBtn" class="btn-sm" type="button">Copy Code</button>
+        <button id="copyLinkBtn" class="btn-sm" type="button">Copy Search Link</button>
+      </div>
+
+      <div class="btn-stack">
+        <button id="scanBtn" class="btn" type="button">Scan Barcode (Camera)</button>
+        <button id="photoBtn" class="btn" type="button">Scan From Photo</button>
+        <input id="photoInput" class="file-input" type="file" accept="image/*" capture="environment" />
+
+        <a
+          id="searchLink"
+          class="btn btn-primary"
+          href="https://icuracao.com/search"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Search icuracao.com &rarr;
+        </a>
+      </div>
+
+      <div id="scannerBox" class="scanner-box">
+        <video id="video" playsinline muted></video>
+        <button id="stopScanBtn" class="btn-sm" type="button">Stop Camera</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script>
+    (function () {
+      const codeInput = document.getElementById("codeInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const scanBtn = document.getElementById("scanBtn");
+      const photoBtn = document.getElementById("photoBtn");
+      const photoInput = document.getElementById("photoInput");
+      const searchLink = document.getElementById("searchLink");
+      const scannerBox = document.getElementById("scannerBox");
+      const video = document.getElementById("video");
+      const stopScanBtn = document.getElementById("stopScanBtn");
+      const statusEl = document.getElementById("status");
+
+      let stream = null;
+      let scanTimer = null;
+      let zxingReader = null;
+
+      function setStatus(msg, type) {
+        statusEl.textContent = msg || "";
+        statusEl.className = "status" + (type ? " " + type : "");
+      }
+
+      function buildSearchUrl(rawValue) {
+        const cleaned = (rawValue || "").trim();
+        if (!cleaned) {
+          return "https://icuracao.com/search";
+        }
+        return "https://icuracao.com/pages/search-results-page?q=" + encodeURIComponent(cleaned);
+      }
+
+      function syncLink() {
+        const url = buildSearchUrl(codeInput.value);
+        searchLink.href = url;
+      }
+
+      codeInput.addEventListener("input", syncLink);
+      codeInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          syncLink();
+          searchLink.click();
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        codeInput.value = "";
+        syncLink();
+        codeInput.focus();
+        setStatus("Cleared input.");
+      });
+
+      async function copyText(text, label) {
+        if (!text) {
+          setStatus("Nothing to copy yet.", "err");
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+          setStatus(label + " copied.", "ok");
+        } catch (err) {
+          setStatus("Could not copy automatically.", "err");
+        }
+      }
+
+      copyCodeBtn.addEventListener("click", function () {
+        copyText(codeInput.value.trim(), "Code");
+      });
+
+      copyLinkBtn.addEventListener("click", function () {
+        syncLink();
+        copyText(searchLink.href, "Search link");
+      });
+
+      function stopScanner() {
+        if (scanTimer) {
+          clearInterval(scanTimer);
+          scanTimer = null;
+        }
+        if (zxingReader) {
+          try {
+            zxingReader.reset();
+          } catch (_) {}
+          zxingReader = null;
+        }
+        if (stream) {
+          stream.getTracks().forEach(function (track) {
+            track.stop();
+          });
+          stream = null;
+        }
+        video.srcObject = null;
+        scannerBox.classList.remove("active");
+      }
+
+      stopScanBtn.addEventListener("click", function () {
+        stopScanner();
+        setStatus("Camera stopped.");
+      });
+
+      function handleDetectedCode(code) {
+        const value = (code || "").trim();
+        if (!value) return;
+        codeInput.value = value;
+        syncLink();
+        stopScanner();
+        setStatus("Scanned code: " + value, "ok");
+      }
+
+      async function startCameraScan() {
+        stopScanner();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus("Live camera isn't supported here. Try Scan From Photo or type the code.", "err");
+          return;
+        }
+
+        try {
+          scannerBox.classList.add("active");
+          setStatus("Starting camera...");
+
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+
+          video.srcObject = stream;
+          await video.play();
+
+          if ("BarcodeDetector" in window) {
+            const detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"]
+            });
+
+            setStatus("Point camera at a barcode...");
+            scanTimer = setInterval(async function () {
+              if (!video || video.readyState < 2) return;
+              try {
+                const barcodes = await detector.detect(video);
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                  handleDetectedCode(barcodes[0].rawValue);
+                }
+              } catch (_) {}
+            }, 350);
+          } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+            zxingReader = new window.ZXing.BrowserMultiFormatReader();
+            setStatus("Point camera at a barcode...");
+            zxingReader.decodeFromVideoDevice(null, video, function (result) {
+              if (result && typeof result.getText === "function") {
+                handleDetectedCode(result.getText());
+              }
+            });
+          } else {
+            setStatus("Camera open, but auto-barcode reading isn't available on this browser. Type or upload a photo.", "err");
+          }
+        } catch (err) {
+          stopScanner();
+          setStatus("Camera permission denied or unavailable. Check browser/HTTPS settings or use Scan From Photo.", "err");
+        }
+      }
+
+      scanBtn.addEventListener("click", startCameraScan);
+
+      photoBtn.addEventListener("click", function () {
+        photoInput.click();
+      });
+
+      photoInput.addEventListener("change", async function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        try {
+          if ("BarcodeDetector" in window) {
+            const bitmap = await createImageBitmap(file);
+            const detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"]
+            });
+            const codes = await detector.detect(bitmap);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              handleDetectedCode(codes[0].rawValue);
+              photoInput.value = "";
+              return;
+            }
+          }
+
+          if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+            const reader = new window.ZXing.BrowserMultiFormatReader();
+            const imgUrl = URL.createObjectURL(file);
+            try {
+              const result = await reader.decodeFromImageUrl(imgUrl);
+              if (result && typeof result.getText === "function") {
+                handleDetectedCode(result.getText());
+                URL.revokeObjectURL(imgUrl);
+                photoInput.value = "";
+                return;
+              }
+            } finally {
+              URL.revokeObjectURL(imgUrl);
+            }
+          }
+
+          setStatus("No barcode found in that photo. Try a closer shot or enter the code manually.", "err");
+        } catch (err) {
+          setStatus("Could not read barcode from photo. Try entering the code manually.", "err");
+        } finally {
+          photoInput.value = "";
+        }
+      });
+
+      syncLink();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
